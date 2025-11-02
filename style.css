@@ -1,0 +1,229 @@
+/* Configuração geral */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background-color: #050508; 
+    color: #e0e0e0;
+    overflow: hidden;
+    transition: background-color 1s ease;
+}
+
+/* --- TELA DE INÍCIO --- */
+.start-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: #050508; display: flex;
+    justify-content: center; align-items: center;
+    text-align: center; z-index: 100;
+    transition: opacity 0.8s ease-out;
+}
+.start-overlay.hidden { opacity: 0; pointer-events: none; }
+.start-box p { font-size: 1.2rem; line-height: 1.7; }
+.start-box p.subtitle { font-size: 1rem; opacity: 0.7; margin-bottom: 20px; }
+.start-box button {
+    background: none; border: 1px solid #555; color: #aaa;
+    padding: 10px 20px; font-size: 0.9rem; font-style: italic;
+    border-radius: 5px; cursor: pointer; transition: all 0.3s ease;
+}
+.start-box button:hover { background-color: #1a1a20; color: #fff; border-color: #777; }
+
+/* --- CONTAINER DA HISTÓRIA --- */
+.container {
+    display: none; justify-content: center; align-items: center;
+    min-height: 100vh; padding: 20px; text-align: center;
+    position: relative; z-index: 1;
+}
+.container.visible { display: flex; }
+
+/* --- FRAGMENTOS --- */
+.fragment {
+    max-width: 600px; position: absolute;
+    opacity: 0; transform: translateY(20px);
+    pointer-events: none; 
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.fragment.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.fragment.fading-out {
+    opacity: 0; transform: translateY(-20px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+.fragment p { font-size: 1.2rem; line-height: 1.7; margin-bottom: 20px; }
+
+/* --- EFEITO PALAVRA POR PALAVRA --- */
+.fragment p span {
+    display: inline-block; opacity: 0;
+    transform: translateY(15px);
+}
+.fragment.active p span {
+    opacity: 0; transform: translateY(15px);
+    animation: fadeInWord 0.6s forwards;
+    animation-delay: var(--delay, 0s); 
+}
+@keyframes fadeInWord { to { opacity: 1; transform: translateY(0); } }
+
+/* --- EFEITOS DE FUNDO --- */
+body::before, body::after {
+    content: ''; position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1; pointer-events: none;
+    opacity: 0; transition: opacity 1.5s ease;
+}
+body.subtle-vignette::after {
+    background: radial-gradient(ellipse at center, transparent 65%, #000 100%);
+    opacity: 0.7;
+}
+body.vignette::after {
+    background: radial-gradient(ellipse at center, transparent 55%, #000 100%);
+    opacity: 1;
+}
+body.vignette-dark::after {
+    background: radial-gradient(ellipse at center, transparent 45%, #000 100%);
+    opacity: 1;
+}
+body.glow-bg::before {
+    background: radial-gradient(ellipse at center, rgba(200, 200, 255, 0.08) 0%, transparent 60%);
+    opacity: 1; transition-duration: 2.5s;
+}
+body.glow-strong-bg::before {
+    background: radial-gradient(ellipse at center, rgba(220, 220, 255, 0.15) 0%, transparent 55%);
+    opacity: 1; animation: pulseBG 2s infinite alternate;
+}
+@keyframes pulseBG { from { opacity: 0.7; } to { opacity: 1; } }
+body.shake-bg { animation: shakeBody 0.5s ease-in-out; }
+@keyframes shakeBody {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+    20%, 40%, 60%, 80% { transform: translateX(8px); }
+}
+
+/* --- EFEITOS DE TEXTO --- */
+.fragment.text-whisper p {
+    font-size: 1.1rem; 
+    font-style: italic;
+    transition: opacity 0.5s, font-size 0.5s;
+}
+.fragment.active.text-whisper p span {
+    opacity: 0;
+    animation: fadeInWordWhisper 0.6s forwards;
+    animation-delay: var(--delay, 0s);
+}
+@keyframes fadeInWordWhisper {
+    to { opacity: 0.7; transform: translateY(0); }
+}
+.fragment.text-glitch p {
+    animation: glitch 0.3s 1s 1; 
+}
+@keyframes glitch {
+    0%, 100% { color: #e0e0e0; transform: translateX(0); }
+    30% { color: #ff4444; transform: translateX(-3px); }
+    60% { color: #fff; transform: translateX(3px); }
+}
+.fragment.text-glow p {
+    text-shadow: 0 0 5px #fff, 0 0 10px #fff;
+    animation: textFade 2s infinite alternate;
+}
+@keyframes textFade {
+    from { color: #e0e0e0; }
+    to { color: #ffffff; }
+}
+.fragment.text-slow-fade p span {
+    display: inline; opacity: 1;
+    transform: none; animation: none;
+}
+.fragment.text-slow-fade p {
+    opacity: 0;
+    animation: fadeInTextSlow 1.5s 0.5s forwards;
+}
+@keyframes fadeInTextSlow {
+    to { opacity: 1; }
+}
+
+/* --- FUNDO DE POEIRA --- */
+.particles {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -2; overflow: hidden;
+}
+.particle {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    animation: float 50s linear infinite;
+    animation-delay: -50s;
+    will-change: transform, opacity;
+}
+@keyframes float {
+    from { transform: translateY(0); }
+    to { 
+        transform: translateY(-100vh);
+        opacity: 0 !important;
+    }
+}
+body.final-scene .particle {
+    animation-duration: 10s !important;
+    opacity: 0.8 !important;
+}
+body.final-scene-stay .particle {
+    animation-play-state: paused;
+}
+
+/* --- BOTÃO DE REINÍCIO --- */
+.restart-button {
+    background: none; border: 1px solid #555; color: #aaa;
+    padding: 10px 20px; font-size: 0.9rem; font-style: italic;
+    border-radius: 5px; cursor: pointer; transition: all 0.3s ease;
+    margin-top: 20px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1.5s ease 2s, transform 1.5s ease 2s;
+}
+.fragment.active .restart-button {
+    opacity: 1;
+    transform: translateY(0);
+}
+.restart-button:hover {
+    background-color: #1a1a20; color: #fff; border-color: #777;
+}
+
+
+/* --- [NOVO] AJUSTES PARA MOBILE --- */
+@media (max-width: 600px) {
+    
+    /* Reduz o padding para dar mais espaço ao texto */
+    .container {
+        padding: 15px;
+    }
+
+    /* Reduz o tamanho da fonte principal e do "sussurro" */
+    .fragment p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+    .fragment.text-whisper p {
+        font-size: 1.0rem; /* Garante que o sussurro seja menor */
+        opacity: 0.8; /* Um pouco mais legível */
+    }
+
+    /* Reduz o texto e botão da tela de início */
+    .start-box p {
+        font-size: 1.1rem;
+    }
+    .start-box p.subtitle {
+        font-size: 0.9rem;
+    }
+    .start-box button,
+    .restart-button {
+        padding: 9px 18px; /* Ligeiramente menor */
+        font-size: 0.85rem;
+    }
+
+    /* Reduz a intensidade do tremor pela metade */
+    @keyframes shakeBody {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); } /* Metade de -8px */
+        20%, 40%, 60%, 80% { transform: translateX(4px); } /* Metade de 8px */
+    }
+
+    /* Reduz a contagem de partículas pela metade para performance */
+    .particle:nth-child(2n) {
+        display: none;
+    }
+}
